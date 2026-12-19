@@ -121,7 +121,7 @@ def ask(rules,data,schema):
     op=build_opener(ProxyHandler({}),NoRedirect())
     request=Request('http://127.0.0.1:11560/api/chat',data=json.dumps(req,ensure_ascii=False).encode(),headers={'Content-Type':'application/json'})
     try:
-        with op.open(request,timeout=480) as r:out=json.loads(r.read(120000))
+        with op.open(request,timeout=840 if schema is STORY else 480) as r:out=json.loads(r.read(120000))
         require(out.get('done_reason')=='stop' and out.get('prompt_eval_count',99999)<13400,'Cửa sổ ngữ cảnh không đủ.')
         result=json.loads(out['message']['content'])
         require(type(result)==dict,'Kết quả biên tập không hợp lệ.')
