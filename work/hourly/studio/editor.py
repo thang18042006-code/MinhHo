@@ -3,6 +3,10 @@ from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
+from html import unescape
+from collections import Counter
+from itertools import combinations
+from math import log
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, ProxyHandler
 from xml.etree import ElementTree
@@ -18,7 +22,7 @@ FEEDS={
  'tienphong.vn':('giai-tri-36.rss','the-thao-11.rss'),
  'znews.vn':('giai-tri.rss','the-thao.rss')
 }
-FILTER=re.compile(r'(?i)\b(?:tin đồn|bị đồn|nghi vấn|ngoại tình|tử vong|tự tử|đời tư|ly hôn|bắt giữ|qua đời|tiễn biệt|đám tang|ma túy|xâm hại|truy tố|bị tố|bạo lực|nóng bỏng|lộ clip|bệnh án|kiện tụng|tống tiền|cá độ)\b')
+FILTER=re.compile(r'(?i)\b(?:tin đồn|bị đồn|nghi vấn|ngoại tình|tử vong|tự tử|đời tư|ly hôn|bắt giữ|bị bắt|điều tra|hẹn hò|qua đời|tiễn biệt|đám tang|ma túy|xâm hại|truy tố|bị tố|bạo lực|nóng bỏng|lộ clip|bệnh án|kiện tụng|tống tiền|cá độ)\b')
 def norm(s):
     return ' '.join(unicodedata.normalize('NFC',s).casefold().split())
 
@@ -51,7 +55,7 @@ def feed(url,now):
         try:
             t=parsedate_to_datetime(item.findtext('pubDate'))
             link=item.findtext('link').strip()
-            title=' '.join(item.findtext('title').split())
+            title=' '.join(unescape(item.findtext('title')).split())
             if not t.tzinfo or not recent(t.isoformat(),now) or origin(link)!=origin(url):continue
             if not title or FILTER.search(title):continue
             rows.append({'title':title[:180],'host':origin(link),'url':link,'date':t.astimezone(now.tzinfo).isoformat()})
@@ -104,8 +108,10 @@ def array(what,lo,hi):
 STR=dict(type='string')
 NUM=dict(type='integer',minimum=0)
 PAIR=obj(pairs=array(obj(a=NUM,b=NUM),0,4))
-SCENE=obj(heading=STR,icon=dict(type='string',enum=list(SHAPES)),lines=array(STR,1,2))
-STORY=obj(person=STR,title=STR,event=STR,evidence=array(STR,2,2),scenes=array(SCENE,11,11))
+ICON=dict(type='string',enum=list(SHAPES))
+OPENING=obj(heading=STR,icon=ICON,lines=array(STR,1,1))
+SCENE=obj(heading=STR,icon=ICON,lines=array(STR,2,2))
+STORY=obj(person=STR,title=STR,event=STR,evidence=array(STR,2,2),opening=OPENING,scenes=array(SCENE,10,10))
 REVIEW=obj(**{k:dict(type='boolean') for k in ['same_event','independent','facts_supported','public_only','original','distinct','balanced','vietnamese','accurate_headings']})
 def ask(rules,data,schema):
     req={'model':'qwen3:8b','stream':False,'think':False,'format':schema,'keep_alive':'15m',
@@ -129,12 +135,30 @@ def similar(a,b):
     x,y=fingerprint(a),fingerprint(b)
     return bool(x and y) and len(x&y)/len(x|y)>=.57
 
+def shortlist(items):
+    # Cheap lexical retrieval first. Compare full bodies before accepting any headline pair.
+    items=sorted(items,key=lambda x:x['date'],reverse=True)[:420]
+    sets=[fingerprint(item['title']) for item in items]
+    counts=Counter(token for words in sets for token in words)
+    scores=[]
+    for i,j in combinations(range(len(sets)),2):
+        if items[i]['host']==items[j]['host']:continue
+        shared=sets[i]&sets[j]
+        if len(shared)<2 or all(counts[w]>max(3,len(items)*.16) for w in shared):continue
+        score=sum(log(1+len(items)/counts[w]) for w in sorted(shared))/(len(sets[i])*len(sets[j]))**.5
+        scores.append((score/(1+j/len(items)*.36),i,j))
+    indexes={}
+    for _,i,j in sorted(scores,reverse=True):
+        indexes[i]=indexes[j]=None
+        if len(indexes)>=44:break
+    return [items[k] for k in indexes]
+
 def sources(now,prior):
     used={r.get(k) for r in prior for k in ('source','trend_source')}
     feeds=['https://'+host+'/rss/'+f for host,paths in FEEDS.items() for f in paths]
     with ThreadPoolExecutor(5) as pool:
         found={x['url']:x for feedrows in pool.map(lambda url:feed(url,now),feeds) for x in feedrows if x['url'] not in used}
-    rows=sorted(found.values(),key=lambda item:item['date'],reverse=True)[:125]
+    rows=shortlist(found.values())
     require(len({r['host'] for r in rows})>=2,'Thiếu hai báo có tin trong 48 giờ.')
     picks=ask('Chọn tối đa 4 cặp chỉ số hai báo khác nhau cùng nói về một sự kiện nghề nghiệp công khai của cùng một ngôi sao, ưu tiên 24 giờ mới nhất, có thể bàn luận với người Việt 18–28. Chỉ âm nhạc, phim, thể thao hoặc sáng tạo. Không tin buồn, cáo buộc, tình cảm, tin đồn, người chưa thành niên, đời tư. Không phù hợp trả pairs rỗng.',
               [[i,x['host'],x['title'],x['date'][:16]] for i,x in enumerate(rows)],PAIR)
@@ -143,7 +167,7 @@ def sources(now,prior):
         if any(type(i)!=int or i<0 or i>=len(rows) for i in (a,b)):continue
         if rows[a]['host']==rows[b]['host']:continue
         duo=[article(rows[k],now) for k in (a,b)]
-        if all(duo) and sum(len(x['body']) for x in duo)<18000 and not similar(*(x['body'] for x in duo)):
+        if all(duo) and sum(len(x['body']) for x in duo)<14500 and not similar(*(x['body'] for x in duo)):
             yield duo
 
 def clean(s,limit):
@@ -180,10 +204,12 @@ def draft(now,prior):
     for pair in sources(now,prior):
         brief={'reports':pair,'recent':[r.get('event') or r.get('youtube_title') for r in prior[-48:]]}
         instruction="""Biên tập một bản tin tiếng Việt cho người 18–28 tuổi. person là tên ngôi sao thành niên cùng xuất hiện nguyên văn ở cả hai bài. title có tên đó và dưới 85 ký tự. event mô tả chi tiết sự kiện. evidence là hai đoạn chép y nguyên 45 đến 180 ký tự từ body mỗi bài theo thứ tự để kiểm tra, không dùng lại câu chữ bài báo trong lời kể.
-11 cảnh, mỗi cảnh heading dưới 24 ký tự và icon sát nghĩa, luân phiên ít nhất bốn biểu tượng. Cảnh đầu chỉ 1 câu hỏi 7–9 tiếng. Mỗi cảnh tiếp 2 câu, mỗi câu 8–9 tiếng, tối đa 58 ký tự, tổng khoảng 183 tiếng. Cảnh 2 và 3 nêu sự kiện có cả hai nguồn xác nhận và tên báo. Cảnh 4–7 phân tích hai cách nhìn thuyết phục dưới dạng giả định hoặc quan điểm, không gán cho đám đông. Cảnh 8–9 thêm một dữ kiện làm thay đổi góc nhìn. Hai cảnh cuối mời chọn, kết bằng câu hỏi vì sao. Không bịa, không suy diễn, không trích lời cá nhân, không thêm con số, không nhắc tin đồn. Không lặp tin recent. Chỉ trả JSON."""
+Một câu hỏi trong opening và 10 cảnh tiếp theo trong scenes. Mỗi cảnh heading dưới 24 ký tự và icon sát nghĩa, luân phiên ít nhất bốn biểu tượng. Cảnh đầu chỉ 1 câu hỏi 7–9 tiếng. Mỗi cảnh tiếp 2 câu, mỗi câu 8–9 tiếng, tối đa 58 ký tự, tổng khoảng 183 tiếng. Cảnh 2 và 3 nêu sự kiện có cả hai nguồn xác nhận và tên báo. Cảnh 4–7 phân tích hai cách nhìn thuyết phục dưới dạng giả định hoặc quan điểm, không gán cho đám đông. Cảnh 8–9 thêm một dữ kiện làm thay đổi góc nhìn. Hai cảnh cuối mời chọn, kết bằng câu hỏi vì sao. Không bịa, không suy diễn, không trích lời cá nhân, không thêm con số, không nhắc tin đồn. Không lặp tin recent. Chỉ trả JSON."""
         for attempt in range(2):
             story=ask(instruction,brief,STORY)
-            try:validate(story,pair,prior,now)
+            try:
+                story['scenes'].insert(0,story.pop('opening'))
+                validate(story,pair,prior,now)
             except (Stop,KeyError,TypeError,ValueError) as e:
                 brief['correction']=str(e) if isinstance(e,Stop) else 'Kiểm tra cấu trúc.'
                 continue

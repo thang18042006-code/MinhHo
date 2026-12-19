@@ -74,3 +74,30 @@ class Studio(unittest.TestCase):
         with self.assertRaisesRegex(Stop,'trích dẫn'):e.validate(draft,pair,[],self.t)
         pair[1]=pair[0]
         with self.assertRaisesRegex(Stop,'Nguồn'):e.validate(draft,pair,[],self.t)
+    def test_candidate_filter(self):
+        rows=[dict(title=v,host=d,date=self.t.isoformat()) for d,v in [
+            ('znews.vn','An Bình ra mắt album đầu tiên'),
+            ('tuoitre.vn','Ca sĩ An Bình giới thiệu album đầu tay'),
+            ('znews.vn','Thể thao trong nước ngày mới')]]
+        self.assertEqual(e.shortlist(rows),rows[:2])
+    def test_full_review_required(self):
+        urls=['https://tuoitre.vn/a','https://thanhnien.vn/a']
+        evidence=['An Bình giới thiệu album đầu tiên của mình hôm nay.',
+                  'Album mới của ca sĩ An Bình đã chính thức ra mắt.']
+        reports=[dict(host=e.origin(url),date=self.t.isoformat(),url=url,body=body) for url,body in zip(urls,evidence)]
+        icons=list(objects.SHAPES)
+        def shot(i):
+            letters='ABCDEFGHIJKLMNOPQRSTU'
+            return dict(icon=icons[i%len(icons)],heading='Ca khúc mới',
+                        lines=[f'Bạn sẽ nghe bản nhạc nào trước tiên {letters[n]}?' for n in range(max(0,2*i-1),2*i+1)])
+        def ask(rules,data,schema):
+            if schema==e.STORY:
+                return dict(person='An Bình',title='An Bình ra mắt album',event='Ra mắt album đầu tiên',
+                            evidence=evidence,opening=shot(0),scenes=[shot(i) for i in range(1,11)])
+            return {k:True for k in e.REVIEW['properties']}
+        with patch.object(e,'sources',return_value=[reports]),patch.object(e,'ask',side_effect=ask):
+            pair,story,checks=e.draft(self.t,[])
+        self.assertEqual(len(story['scenes']),11)
+        with self.assertRaises(Stop):e.validate(story,pair,[{'source':urls[0]}],self.t)
+        with patch.object(e,'sources',return_value=[reports]),patch.object(e,'ask',side_effect=lambda r,d,s:ask(r,d,s) if s==e.STORY else {'same_event':True}):
+            with self.assertRaises(Stop):e.draft(self.t,[])

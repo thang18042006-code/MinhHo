@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 import argparse, fcntl, json, os, re, shutil, sys
 import hourly as h
 from hourly import api, require, Stop
-from studio import editor, render
+from studio import editor, render, preview
 
 ROOT=h.BASE.parents[1]
 REPO='thang18042006-code/MinhHo'
@@ -101,18 +101,17 @@ def compact(d):
     if (h.OUT/(d.name+'.mp4')).exists() and (d/'tmp/news.mp4').exists():
         if (h.OUT/(d.name+'.mp4')).read_bytes()==(d/'tmp/news.mp4').read_bytes():(d/'tmp/news.mp4').unlink()
 
-def produce(key,run_id=None):
-    live=run_id is not None
+def produce(key,run_id):
+    require(type(run_id)==int and run_id>0,'Thiếu CI.')
     require(not os.environ.get('GITHUB_ACTIONS'),'Chỉ dựng hoặc đăng trên máy riêng.')
     require(shutil.disk_usage(ROOT).free>4*1024**3,'Còn dưới 4 GiB. Giữ nguyên toàn bộ thành phẩm, dừng dựng.')
     prior=h.p.history()+[h.get(p) for p in h.prior()]
-    if live:
-        permitted()
-        ctx=refresh()
-        api.yt_free(ctx,h.check_window(key),'')
-        prior.extend(remote_history(ctx))
+    permitted()
+    ctx=refresh()
+    api.yt_free(ctx,h.check_window(key),'')
+    prior.extend(remote_history(ctx))
     pair,story,review=editor.draft(h.now(),prior)
-    if live:h.check_window(key)
+    h.check_window(key)
     d=Path(h.init(key)['folder'])
     try:
         metadata(d,story,pair)
@@ -126,9 +125,6 @@ def produce(key,run_id=None):
         post.update(qc=measurements,review_type='local_model_and_media_checks',reviewed=True)
         api.atomic(d/'post.json',post)
         h.unique(h.build(key)[0])
-        if not live:
-            (ROOT/'tested').write_text((ROOT/'revision').read_text())
-            return {'status':'preview_only','file':packed['file'],'qc':measurements}
         permitted()
         h.process(key,False)
         permitted()
@@ -164,7 +160,9 @@ def main():
             key=h.nextkey(h.now())
             # Preview stays in its own workspace and can never reserve a live slot.
             require(ROOT.name=='preview' and not api.ACCESS.exists(),'Cần dùng thư mục thử riêng.')
-            h.p.show(produce(key))
+            d,quality=preview.equipment_check(key)
+            compact(d)
+            h.p.show({'status':'preview_only','qc':quality})
         else:
             key=slot(h.now())
             if not key or (h.STATE/(key+'.json')).exists() or (h.BASE.parent/key).exists():return
