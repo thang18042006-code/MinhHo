@@ -111,6 +111,8 @@ class BankTests(unittest.TestCase):
         import checkin
         for i in range(48):
             t=self.t+timedelta(minutes=i*30+28)
+            self.assertEqual(checkin.resolve(t-timedelta(minutes=5))[1],(t+timedelta(minutes=32)).strftime(h.SLOT))
+            with self.assertRaises(h.Stop):checkin.resolve(t-timedelta(minutes=5,seconds=1))
             self.assertEqual(checkin.resolve(t+timedelta(minutes=10))[1],(t+timedelta(minutes=32)).strftime(h.SLOT))
             with self.assertRaises(h.Stop):checkin.resolve(t+timedelta(minutes=21))
     def test_spare_after_first_two(self):

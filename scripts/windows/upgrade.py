@@ -1,7 +1,7 @@
 """Apply a versioned update only to pristine program files after a local stop."""
 import fcntl, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
-OLD={'be3da0aa8b83cde5c2a2f0b9c6720517601f5c4e','b80bc5552761998d9fbb17e88f656ad94330ed3b'}
+OLD={'c48770b54f1d2e8ac706a074778bb5fca3645636','be3da0aa8b83cde5c2a2f0b9c6720517601f5c4e','b80bc5552761998d9fbb17e88f656ad94330ed3b'}
 def upgrade(base,pack):
     os.umask(0o077)
     live=base/'live'

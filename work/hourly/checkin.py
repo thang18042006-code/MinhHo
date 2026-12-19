@@ -5,10 +5,10 @@ import hourly as h
 
 def resolve(t):
     t=t.astimezone(h.VN)
-    m=t.replace(second=0,microsecond=0)
+    m=t.replace(second=0,microsecond=0)+timedelta(minutes=5)
     planned=(m-timedelta(minutes=(m.minute-28)%30))
     target=planned+timedelta(minutes=32)
-    h.require(0<=(t-planned).total_seconds()<20*60,'Ngoài giờ chuẩn bị, không chuyển sang khung khác.')
+    h.require(-300<=(t-planned).total_seconds()<20*60,'Ngoài giờ chuẩn bị, không chuyển sang khung khác.')
     return planned,target.strftime(h.SLOT)
 
 def checkin(t):
