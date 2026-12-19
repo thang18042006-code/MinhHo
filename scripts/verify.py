@@ -40,8 +40,8 @@ for i in range(48):
     assert h.style(key)==channels['youtube']['slot_minutes'][key[-2:]]
     keys.add(key)
 assert len(keys)==48
-run(sys.executable,'-m','unittest','-q','test_hourly',cwd='work/hourly')
+run(sys.executable,'-m','unittest','-q','test_hourly','test_independent',cwd='work/hourly')
 run(sys.executable,'-m','unittest','-q','test_direct',cwd='work/daily/direct')
-for path in ['scripts/install.sh','work/daily/start.sh','work/daily/env.sh']:run('bash','-n',path)
+for path in ['scripts/windows/run.sh','scripts/windows/install.sh','scripts/install.sh','work/daily/start.sh','work/daily/env.sh']:run('bash','-n',path)
 run('node','--check','work/daily/direct/facebook.js')
 print('OK • 15 kỹ năng + whiteboard • 48 khung YouTube • 6 khung Facebook • chỉ kiểm tra nội bộ')

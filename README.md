@@ -10,6 +10,10 @@ Bản sao cấu hình sản xuất, kiểm tra và hẹn đăng video của kên
 
 YouTube có 48 khung mỗi ngày, Facebook có 6 khung. Số bài đã phát hành phụ thuộc nguồn tin, quyền truy cập và hạn mức. TikTok do chủ kênh tự đăng. Instagram đã loại khỏi quy trình.
 
+## Chạy YouTube trên Windows với GitHub Actions
+
+Xem [hướng dẫn cài trên Windows](docs/WINDOWS.md) và [các lần kiểm thử](https://github.com/thang18042006-code/MinhHo/actions/workflows/studio-check.yml). GitHub kiểm thử mã và bộ đọc báo hai lần mỗi giờ. Windows dùng kết quả đúng khung để tự biên tập, dựng và hẹn đăng qua API YouTube. Bản cài mới mặc định khóa đăng. Không đưa mã OAuth lên GitHub. Sau khi chuyển, cần giữ máy Windows hoạt động và đăng nhập, có thể đóng Codex.
+
 ## Khôi phục nhanh
 
 Dùng Linux, Python 3.12, Node.js 22 hoặc 24, npm, FFmpeg có libass, ImageMagick, Cairo, libsndfile, thư viện chạy Chromium, curl và unzip. Chạy tại thư mục gốc của bản sao. Thư mục mới phải trống. Có thể thay đường dẫn bằng đường dẫn tuyệt đối khác, không có dấu cách.
