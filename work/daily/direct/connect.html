@@ -1,0 +1,75 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phim Trong 60s · Kết nối kênh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;color:#162522;background:#f2f4f0}
+main{max-width:1080px;margin:auto;padding:28px 30px 38px}
+header,.row,footer,.stamp{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cbd5ce;padding:0 0 15px}header strong{font-size:19px;letter-spacing:-.5px}
+.logo{background:#f9d55d;display:inline-block;padding:2px 8px;transform:rotate(-3deg);margin-left:4px}
+h1{font-size:clamp(25px,4.4vw,40px);line-height:1.2;letter-spacing:-1.2px;margin:24px 0 6px}h2{font-size:22px;letter-spacing:-.55px;margin:10px 0 0}p{margin:4px 0 12px}
+small,.muted{color:#495f55}small{font-size:13px}.pill{font-weight:bold;font-size:12px;border-radius:30px;padding:5px 11px;color:#754c14;background:#fff0cb}
+.pill.ok{color:#075b41;background:#c7f4dc}.stamp{display:inline-flex;gap:8px;font-size:13px;font-weight:650}.dot{height:9px;width:9px;background:#159e6b;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:20px 0}
+article{border-radius:18px;background:white;border:1px solid #dce1db;padding:22px;display:flex;flex-direction:column;min-width:0}
+ol{padding:0 0 0 23px;margin:8px 0 18px;flex:1}li{padding:4px 0 4px 4px}li::marker{color:#357058;font-weight:bold}
+a{color:#095e47;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:650}
+button,input{border-radius:9px;padding:11px 14px;font:inherit;max-width:100%;width:100%}button{border:0;background:#154d3e;color:white;font-weight:650;cursor:pointer}button:hover{background:#09654e}
+input{border:1px solid #bbc8c2;margin:5px 0 10px;min-height:46px;background:#fafbf9;font-size:14px}input[type=file]{padding:9px}
+button:disabled{cursor:default;opacity:.49}code{font:13px monospace;background:#eff4ef;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}
+footer{padding:18px 22px;background:#142f2a;border-radius:15px;color:white}
+footer button{color:#10251e;background:#f9d55d;width:auto;flex-shrink:0}footer button:hover{background:#ffe899}
+footer small{color:#dae9e4}footer strong{display:block}#msg:empty{display:none}#msg{padding:12px 16px;border-radius:10px;font-weight:600;background:#d9e9e0;margin:14px 0}#msg.bad{background:#ffe1d7;color:#7b261a}
+label{font-weight:600;font-size:14px}.help{margin:16px 3px 0;font-size:13px;color:#406054}
+@media(max-width:790px){.grid{grid-template-columns:1fr}main{padding:18px 14px}article{padding:18px}footer button{width:100%}}
+</style>
+<main>
+<header><strong>Phim Trong <span class="logo">60s</span></strong><span class="stamp"><span class="dot"></span> Chỉ trên máy Cloud này</span></header>
+<h1>Lịch đăng video</h1>
+<p class="muted">YouTube mỗi 30 phút · Facebook theo giờ Việt Nam &nbsp; <b>07:30 · 11:30 · 14:00 · 17:00 · 20:00 · 22:00</b></p>
+<div id="msg" role="status">__MESSAGE__</div>
+<div class="grid">
+<article>
+<div class="row"><strong>01 &nbsp; YouTube Shorts</strong><span id="youtube" class="pill"></span></div>
+<h2>Phim 60S</h2><small>@60giayss</small>
+<p style="margin-top:16px"><b>YouTube Data API v3</b></p>
+<p>Gửi trực tiếp qua Google. Mỗi video chỉ lên lịch một lần, kể cả khi Facebook hết lượt.</p>
+<p>Trong chế độ thử nghiệm, Google thường yêu cầu cấp lại quyền sau 7 ngày. Khi cần, mở cửa sổ Google và chọn tài khoản quản lý @60giayss. Sau đó quay lại đây để bật lại lịch.</p>
+<a href="http://localhost:8766/" target="_blank" rel="noreferrer">Cấp lại quyền Google</a>
+</article>
+<article>
+<div class="row"><strong>02 &nbsp; Facebook Reels</strong><span class="pill ok">Upload-Post</span></div>
+<h2>Phim 60S</h2><small>Trang 1435839252956318</small>
+<p style="margin-top:16px"><b>Hồ sơ phimtrong60s</b></p>
+<p>Chỉ gửi tới Trang Facebook khi còn lượt miễn phí và đúng khung giờ. Hệ thống kiểm tra hạn mức, kết nối và hàng đợi trước khi gửi.</p>
+<p>Hết lượt thì lưu video để tải về. Không tự nâng gói, không đăng bù và không yêu cầu số điện thoại Meta.</p>
+</article>
+</div>
+<footer><div><strong id="state">Đang kiểm tra</strong><small>Chỉ áp dụng cho lượt mới. Giữ nguyên bài đã hẹn.</small></div><button id="toggle" disabled>Bật đăng theo lịch</button></footer>
+<p class="help">Mỗi kênh được kiểm tra độc lập. Thao tác bật lịch không đăng video thử. Các mã cấp quyền được lưu riêng trên máy Cloud. Không gửi mã qua chat.</p>
+</main>
+<script nonce="__NONCE__">
+const el=id=>document.getElementById(id)
+let config=__CONFIG__,busy=false
+function draw(){
+ el('youtube').textContent=config.youtube?'Đã liên kết':'Chờ cấp quyền'
+ el('youtube').className='pill'+(config.youtube?' ok':'')
+ el('state').textContent=config.enabled?'Đã bật cho các lượt mới':'Đang tạm ngừng gửi bài'
+ el('toggle').textContent=config.enabled?'Tạm ngừng gửi bài':'Bật đăng theo lịch'
+ el('toggle').disabled=busy||(!config.enabled&&!config.youtube)
+}
+el('toggle').onclick=async()=>{
+ if(busy)return
+ busy=true;draw()
+ const msg=el('msg')
+ try{
+ const r=await fetch(config.enabled?'/pause':'/enable',{method:'POST',headers:{'Content-Type':'application/json','X-Setup':'__CSRF__'},body:'{}'})
+ const v=await r.json()
+ if(v.config)config=v.config
+ msg.textContent=v.notice||v.error||'Vui lòng tải lại trang'
+ msg.className=r.ok?'':'bad'
+ }catch{msg.textContent='Kiểm tra kết nối và tải lại trang'}
+ finally{busy=false;draw()}
+}
+draw()
+</script></html>

@@ -1,0 +1,83 @@
+1
+00:00:00,288 --> 00:00:02,773
+Gửi 100 bộ phim từ gần Mặt Trăng về Trái Đất?
+
+2
+00:00:03,096 --> 00:00:04,247
+Nghe như chuyện viễn tưởng.
+
+3
+00:00:04,721 --> 00:00:07,150
+Tháng 4 năm 2026,
+
+4
+00:00:07,321 --> 00:00:11,003
+tàu Orion đã gửi về hơn 450 GB dữ liệu.
+
+5
+00:00:11,312 --> 00:00:13,728
+Đó là hình ảnh, video và dữ liệu khoa học.
+
+6
+00:00:13,844 --> 00:00:16,910
+NASA ví dung lượng ấy với khoảng 100 bộ phim HD.
+
+7
+00:00:17,137 --> 00:00:19,239
+Bí quyết nằm ở một thiết bị nhỏ trên tàu.
+
+8
+00:00:19,782 --> 00:00:22,287
+Nó gửi dữ liệu bằng những xung laser hồng ngoại.
+
+9
+00:00:22,940 --> 00:00:25,568
+Có phải tia laser bay nhanh hơn sóng vô tuyến?
+
+10
+00:00:25,823 --> 00:00:28,622
+Không. Trong chân không, cả hai đều đi với tốc độ ánh sáng.
+
+11
+00:00:29,027 --> 00:00:30,560
+Hãy hình dung hai con đường.
+
+12
+00:00:30,705 --> 00:00:33,527
+Xe chạy nhanh như nhau, nhưng một đường có nhiều làn hơn.
+
+13
+00:00:33,809 --> 00:00:37,060
+Đường truyền laser có thể mang nhiều dữ liệu hơn trong cùng một giây.
+
+14
+00:00:37,383 --> 00:00:40,020
+Với Orion, tốc độ tải xuống có thể đạt tới
+
+15
+00:00:40,343 --> 00:00:42,526
+260 megabit mỗi giây.
+
+16
+00:00:42,849 --> 00:00:44,348
+Cái khó là chùm tia rất hẹp.
+
+17
+00:00:44,808 --> 00:00:47,884
+Từ gần Mặt Trăng, nó phải nhắm trúng trạm thu trên Trái Đất.
+
+18
+00:00:48,317 --> 00:00:50,489
+Chỉ một lớp mây dày cũng có thể chắn tín hiệu.
+
+19
+00:00:50,991 --> 00:00:52,966
+Vì thế, tàu vẫn cần sóng vô tuyến.
+
+20
+00:00:53,564 --> 00:00:56,170
+Lần tới, khi xem một thước phim từ không gian,
+
+21
+00:00:56,383 --> 00:00:58,346
+biết đâu nó đã đi nhờ một tia sáng.

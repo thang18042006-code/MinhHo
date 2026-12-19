@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vox"
+  short_description: "Giải thích bằng hoạt hình cắt dán giấy và bản đồ"
+  default_prompt: "Dùng $vox để tạo một video dọc theo mô tả của tôi."

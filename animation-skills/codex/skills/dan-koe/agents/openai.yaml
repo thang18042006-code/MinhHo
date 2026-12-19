@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dan Koe"
+  short_description: "Vẽ cây phân nhánh và hoạt hình nét mảnh đen trắng"
+  default_prompt: "Dùng $dan-koe để tạo một video dọc theo mô tả của tôi."

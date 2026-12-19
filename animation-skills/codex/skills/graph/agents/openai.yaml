@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animated Graph"
+  short_description: "Vẽ biểu đồ đường và đếm số theo dữ liệu"
+  default_prompt: "Dùng $graph để tạo một video dọc theo mô tả của tôi."

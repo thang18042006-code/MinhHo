@@ -1,0 +1,4 @@
+interface:
+  display_name: "Locked Horizon"
+  short_description: "Dựng phim ngắn chuyển cảnh theo đường chân trời"
+  default_prompt: "Dùng $anthropic để tạo một video dọc theo mô tả của tôi."

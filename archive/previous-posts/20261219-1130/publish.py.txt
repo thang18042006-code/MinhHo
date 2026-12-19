@@ -1,0 +1,66 @@
+from pathlib import Path
+import json
+urls=dict(s.split(' ',1) for s in Path("ref/urls").read_text().splitlines())
+source=f"""Disney Movies · Nội dung và ngày phát hành
+{urls['disney']}
+
+Tuổi Trẻ · 16/12/2026 · Doanh thu vé đặt trước tại Việt Nam theo Box Office Vietnam
+{urls['tt']}
+
+Thanh Niên · 18/12/2026 · Bài bình phim của An Mai
+{urls['tn']}"""
+title="Avengers: Doomsday | Bạn mua vé xem phim hay mua lại tuổi thơ? #Shorts"
+fbtitle="Hai ghế cạnh nhau, hai cách chấm Avengers: Doomsday"
+dis="Hai khán giả ở ghế G7 và G8 là tình huống giả định do Phim Trong 60s sáng tác. Video sử dụng đồ họa 3D nguyên bản, nhạc gốc và giọng đọc tiếng Việt tổng hợp bằng AI."
+yt=f"""Cả rạp reo lên. Người ngồi cạnh bạn lại hỏi “Ai đấy?”. Liệu hai bạn có đang xem cùng một bộ phim?
+
+Avengers: Doomsday đưa các anh hùng từ ba vũ trụ vào một cuộc đối đầu. Theo số liệu Box Office Vietnam được Tuổi Trẻ dẫn ngày 16/12, doanh thu vé đặt trước tại Việt Nam đã vượt 33 tỉ đồng.
+
+Thử kể điều khiến bạn thích một cảnh phim mà không nhắc tên nhân vật và không tiết lộ kết phim. Bạn có cộng điểm cho cảm giác gặp lại một phần tuổi thơ không? Vì sao?
+
+{dis}
+
+{source}
+
+#AvengersDoomsday #PhimTrong60s #BinhPhim"""
+fb=f"""Ghế G7 nghe vài nốt nhạc là nhớ ngay những lần đi xem phim với bố. Ghế G8 thấy cả rạp reo lên mà chẳng hiểu vì sao.
+
+Bạn sẽ chấm Avengers: Doomsday thế nào nếu ngồi ở một trong hai ghế ấy?
+
+A. Tính cả những kỷ niệm mà phim gợi lại.
+B. Chỉ chấm câu chuyện phim kể lần này.
+
+Điều gì khiến bạn chọn như vậy? Nhớ giữ bí mật cái kết nhé.
+
+{dis}
+
+{source}
+
+#PhimTrong60s #AvengersDoomsday #DienAnh"""
+p=dict(youtube_title=title,youtube_description=yt,facebook_title=fbtitle,facebook_description=fb)
+Path('post.json').write_text(json.dumps(p,ensure_ascii=False,indent=2))
+Path('noi-dung.txt').write_text(f"""PHIM TRONG 60s   /   19.12.2026   /   11h30 giờ Việt Nam
+Avengers: Doomsday (Avengers: Ngày tận thế)
+Bình phim không tiết lộ kết thúc
+
+YOUTUBE SHORTS
+{title}
+
+{yt}
+
+
+FACEBOOK REELS
+{fbtitle}
+
+{fb}
+
+
+TIKTOK   /   Bản gợi ý để tự đăng
+Ghế G7 nhớ cả tuổi thơ. Ghế G8 hỏi “Ai đấy?”. Khi chấm phim, bạn có tính cả hoài niệm không? Vì sao?
+
+{dis}
+Nguồn gồm Disney Movies, Tuổi Trẻ (16/12/2026) và Thanh Niên (18/12/2026), liên kết ở trên.
+#PhimTrong60s #AvengersDoomsday #BinhPhim
+
+LỜI DẪN
+""" + '\n\n'.join(' '.join(x['text'] for x in row['captions']) for row in json.loads(Path('times.json').read_text()))+'\n')

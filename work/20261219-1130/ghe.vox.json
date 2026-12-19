@@ -1,0 +1,12 @@
+{
+  "title": [
+    "Hai chiếc ghế",
+    "một màn ảnh"
+  ],
+  "highlight": "một màn ảnh",
+  "template": "my-scene.html",
+  "accent": "#ffda24",
+  "line": "#ed3e29",
+  "world": {},
+  "hold": 55.6
+}

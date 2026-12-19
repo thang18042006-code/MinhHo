@@ -1,0 +1,4 @@
+interface:
+  display_name: "Minimal Motion"
+  short_description: "Tạo hoạt hình tối giản với bậc thang và chấm sáng"
+  default_prompt: "Dùng $minimalistic-graphics để tạo một video dọc theo mô tả của tôi."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kurzgesagt"
+  short_description: "Minh họa khoa học và vũ trụ bằng đồ họa vector"
+  default_prompt: "Dùng $kurzgesagt để tạo một video dọc theo mô tả của tôi."

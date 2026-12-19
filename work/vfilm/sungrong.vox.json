@@ -1,0 +1,12 @@
+{
+  "title": [
+    "SÚNG",
+    "RỖNG"
+  ],
+  "highlight": "RỖNG",
+  "template": "my-scene.html",
+  "accent": "#ffda24",
+  "line": "#ed3e29",
+  "world": {},
+  "hold": 55.6
+}

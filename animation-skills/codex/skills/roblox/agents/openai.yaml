@@ -1,0 +1,4 @@
+interface:
+  display_name: "Block Characters"
+  short_description: "Kể chuyện hoạt hình 3D với nhân vật hình khối"
+  default_prompt: "Dùng $roblox để tạo một video dọc theo mô tả của tôi."

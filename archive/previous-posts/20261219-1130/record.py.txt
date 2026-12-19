@@ -1,0 +1,45 @@
+from pathlib import Path
+import json,hashlib,sys,os,tempfile,datetime
+from zoneinfo import ZoneInfo
+base=Path.cwd()
+slot=base.name
+assert slot=='20261219-1130'
+source=dict(r.split(' ',1) for r in Path('ref/urls').read_text().splitlines())
+out=Path(os.environ['OUT'])
+movie=out/('phim-'+slot+'.mp4')
+digest=hashlib.sha256(movie.read_bytes()).hexdigest()
+assert digest==hashlib.sha256(Path('tmp/ghe.mp4').read_bytes()).hexdigest()
+state=json.loads(sys.argv[1])
+row={
+ 'slot':slot,'date':'2026-12-19','category':'dien_anh',
+ 'film':'Avengers: Ngày tận thế','original':'Avengers: Doomsday (2026)',
+ 'hook':'Cùng xem một phim ở G7 và G8. Có cộng điểm cho ký ức cá nhân khi chấm phim?',
+ 'source':source['disney'],'trend_source':source['tt'],'review_source':source['tn'],
+ 'trend_date':'2026-12-16','release_date':'2026-12-18','review_date':'2026-12-18',
+ 'trend':'Box Office Vietnam qua Tuổi Trẻ, hơn 33 tỉ đồng doanh thu vé đặt trước tại Việt Nam tính đến 16/12.',
+ 'note':'G7 và G8 là tình huống minh họa giả định. Chưa có dữ liệu giữ chân và chia sẻ cùng tuổi bài để đối chiếu.',
+ 'file':movie.name,'sha256':digest,'duration':60,
+ 'intended_slot':'2026-12-19T11:30:00+07:00',
+ 'updated':datetime.datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).isoformat(timespec='seconds'),
+ 'profile':'phimtrong60s', **state}
+hist=Path('../daily/history.jsonl')
+start=hist.read_bytes()
+ls=start.splitlines(keepends=True)
+ix=[i for i,line in enumerate(ls) if line.strip() and json.loads(line).get('slot')==slot]
+s=(json.dumps(row,ensure_ascii=False)+'\n').encode()
+if ix:
+ assert len(ix)==1
+ old=json.loads(ls[ix[0]])
+ assert old['sha256']==digest
+ for tag in ['request_id','job_id']:
+  assert not old.get(tag) or old[tag]==row.get(tag)
+ assert old['status'] not in ('completed','published')
+ ls[ix[0]]=s
+else:ls.append(s)
+with tempfile.NamedTemporaryFile(dir=hist.parent,delete=False) as x:
+ x.writelines(ls)
+ os.fchmod(x.fileno(),hist.stat().st_mode&0o777)
+assert hist.read_bytes()==start
+os.replace(x.name,hist)
+assert hist.read_bytes().splitlines(keepends=True)==ls
+print(row['slot'],row['film'],row['status'],row['updated'])

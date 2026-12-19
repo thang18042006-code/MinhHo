@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voxel Builder"
+  short_description: "Dựng cảnh hoạt hình xây nhà bằng các khối voxel"
+  default_prompt: "Dùng $minecraft để tạo một video dọc theo mô tả của tôi."

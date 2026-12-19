@@ -1,0 +1,10 @@
+export TMPDIR="/workspace/work/tmp"
+export npm_config_cache="/workspace/work/npm-cache"
+export PIP_CACHE_DIR="/workspace/work/pip-cache"
+export UV_CACHE_DIR="/workspace/work/uv-cache"
+export PLAYWRIGHT_BROWSERS_PATH="/workspace/animation-skills/kit/browsers"
+export HF_HUB_DISABLE_TELEMETRY=1
+export HYPERFRAMES_NO_TELEMETRY=1
+export DO_NOT_TRACK=1
+export npm_config_fetch_retries=2
+export npm_config_fetch_retry_mintimeout=2000

@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D Breakdown"
+  short_description: "Tách lớp sản phẩm 3D và gắn nhãn từng linh kiện"
+  default_prompt: "Dùng $breakdown để tạo một video dọc theo mô tả của tôi."

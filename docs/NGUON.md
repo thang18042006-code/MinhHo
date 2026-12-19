@@ -1,0 +1,8 @@
+# Nguồn và giấy phép
+
+- [claude-animation-skills](https://github.com/artemnovitckii/claude-animation-skills/tree/e225238a715e5533c0c8f1579eb159a2b849760a) của Artem Novitckii. Xem animation-skills/LICENSE (MIT). Bản sao giữ bộ dựng, 15 kỹ năng đã điều chỉnh cho Codex, mã đăng ký và các tệp mô tả ban đầu cần cho việc đăng ký.
+- [whiteboard-video](https://github.com/Cuongyd196/whiteboard-video/tree/f5591c8d1c3b955cef00eddc65052251dc290d42) phát triển từ geeklee/srt-whiteboard-animation. Xem .agents/skills/whiteboard-video/LICENSE (MIT). Giữ các tập lệnh, chỉ dẫn, giao diện xem trước và hình bàn tay. Bản tích hợp dọc ở work/hourly/board.py. Các video minh họa đóng sẵn trong kho gốc không được chép lại.
+- [Piper tiếng Việt](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium) dùng cấu hình vi_VN-vais1000-medium. Thẻ mô hình trong work/vox/models/card. Dữ liệu [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ghi công khi phát hành. Tải riêng trọng số đã khóa SHA-256 khi cài đặt.
+- Be Vietnam Pro và Lora từ Google Fonts. Giữ các giấy phép trong licenses. Các phông của bộ dựng nằm trong animation-skills/kit/fonts kèm giấy phép tương ứng.
+- Three.js, Playwright, GSAP, HyperFrames, FFmpeg và các thư viện Python dùng giấy phép của từng dự án. Các tệp khóa phiên bản và hướng dẫn tải nằm trong animation-skills/kit và config. Kết nối GitHub, Google và Upload-Post yêu cầu tài khoản có quyền.
+- Các đường dẫn báo chí, Netflix và nguồn phim theo từng tập nằm trong post.json, noi-dung.txt, config/history.seed.jsonl và các ví dụ. Không đóng gói trang báo đã tải, dữ liệu trình duyệt hay đoạn phim thương mại.

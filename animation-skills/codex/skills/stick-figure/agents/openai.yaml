@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stick Figure"
+  short_description: "Làm video người que với lời kể, phụ đề và âm thanh"
+  default_prompt: "Dùng $stick-figure để tạo một video dọc theo mô tả của tôi."

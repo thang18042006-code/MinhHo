@@ -1,0 +1,7 @@
+{
+  "name": "animation-skills-renderer",
+  "private": true,
+  "dependencies": {
+    "hyperframes": "0.8.34"
+  }
+}

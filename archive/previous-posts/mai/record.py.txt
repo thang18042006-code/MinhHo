@@ -1,0 +1,25 @@
+from pathlib import Path
+import sys,json,datetime,hashlib,os,tempfile
+from zoneinfo import ZoneInfo
+result=json.loads(sys.argv[1])
+assert result.get('request_id') and result.get('job_id')
+p=Path('../daily/history.jsonl');orig=p.read_bytes()
+rows=orig.splitlines(keepends=True)
+dest=Path(os.environ['OUT'])/'mai-chia-doi-60s.mp4'
+sha=hashlib.sha256(dest.read_bytes()).hexdigest()
+ours=[i for i,line in enumerate(rows) if line.strip() and json.loads(line).get('sha256')==sha]
+assert len(ours)<=1
+record={'slot':'20261218-special-mai','category':'doi_song','film':'Mai','original':'Mai (2024)','hook':'Lương gấp 3, hẹn hò vẫn chia đôi?','file':dest.name,'sha256':sha,'trend_week_end':'2026-12-13','trend_rank':9,'source':'https://www.netflix.com/vn/title/81779693','trend_source':'https://www.netflix.com/tudum/top10/vietnam?week=2026-12-13','checked_at':datetime.datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).isoformat(timespec='seconds'),**result}
+line=(json.dumps(record,ensure_ascii=False)+'\n').encode()
+if ours:
+ old=json.loads(rows[ours[0]])
+ assert old['request_id']==result['request_id']
+ rows[ours[0]]=line
+else:rows.append(line)
+with tempfile.NamedTemporaryFile(dir=p.parent,delete=False) as out:
+ out.writelines(rows)
+ os.fchmod(out.fileno(),p.stat().st_mode&0o777)
+assert p.read_bytes()==orig
+os.replace(out.name,p)
+assert p.read_bytes().splitlines(keepends=True)==rows
+print('Đã ghi',record['film'],record['status'],record['checked_at'])

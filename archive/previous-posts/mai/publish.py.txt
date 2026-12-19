@@ -1,0 +1,31 @@
+from pathlib import Path
+import json
+title='Mai | Lương gấp 3, hẹn hò vẫn chia đôi? #Shorts'
+desc="""Bạn lương 8 triệu, người yêu lương 24 triệu. Bữa tối hết 800.000 đồng. Nếu chia đôi, bạn vừa chi 5% lương tháng, còn người ấy chỉ chi khoảng 1,67%.
+
+Nếu một người muốn ăn tô mì 40.000 đồng còn người kia rủ đi ăn sang, bạn sẽ chọn cách nào? Chia đôi, chia theo thu nhập hay người chọn quán trả thêm? Vì sao?
+
+Lấy cảm hứng từ chuyện tình trong phim Mai. Buổi hẹn và các con số là ví dụ giả định do Phim Trong 60s đặt ra. Hoạt hình 3D và nhạc gốc, giọng đọc tiếng Việt tổng hợp.
+
+Phim Mai trên Netflix
+https://www.netflix.com/vn/title/81779693
+
+#PhimTrong60s #Mai #HenHo #TinhYeu"""
+fbtitle='Lương gấp ba, chia đôi tiền hẹn hò có công bằng?'
+fbdesc="""Bạn muốn ăn tô mì 40.000 đồng. Người yêu rủ bạn đến một nhà hàng có hóa đơn 800.000 đồng cho hai người.
+
+Nếu bạn kiếm 8 triệu một tháng và người ấy kiếm 24 triệu, hai bạn sẽ chia thế nào?
+
+A. Mỗi người trả 400.000 đồng.
+B. Bạn trả 200.000 đồng, người ấy trả 600.000 đồng.
+C. Người chọn quán đắt hơn trả thêm.
+
+Nếu được đổi vai, bạn có giữ nguyên lựa chọn?
+
+Tình huống giả định lấy cảm hứng từ phim Mai. Đồ họa và nhạc gốc của Phim Trong 60s, giọng đọc tổng hợp.
+https://www.netflix.com/vn/title/81779693
+
+#PhimTrong60s #Mai #HenHo"""
+chart='https://www.netflix.com/tudum/top10/vietnam?week=2026-12-13'
+Path('post.json').write_text(json.dumps(dict(youtube_title=title,youtube_description=desc,facebook_title=fbtitle,facebook_description=fbdesc),ensure_ascii=False))
+Path('noi-dung.txt').write_text(f'YOUTUBE SHORTS\n{title}\n\n{desc}\n\nFACEBOOK REELS\n{fbtitle}\n\n{fbdesc}\n\nNGUỒN\nMai xếp hạng 9 trong tuần kết thúc ngày 13/12/2026 trên bảng phim Netflix Việt Nam.\n{chart}\n')

@@ -1,0 +1,12 @@
+{
+  "title": [
+    "Hẹn hò",
+    "chia đôi?"
+  ],
+  "highlight": "chia đôi?",
+  "template": "my-scene.html",
+  "accent": "#ffda24",
+  "line": "#ed3e29",
+  "world": {},
+  "hold": 55.6
+}

@@ -1,0 +1,19 @@
+PHIM TRONG 60S
+Mở bat-dau.html trong trình duyệt. Có thể dùng toàn bộ ảnh, nội dung và MP4 mà không cần cài thêm phần mềm. Các liên kết tạo kênh dẫn đến trang của nền tảng.
+
+Cách chính
+Kết nối các tài khoản của Phim Trong 60s với một hồ sơ Upload-Post riêng. Lịch công khai gồm hai khung 11h30 và 20h00 mỗi ngày theo giờ Việt Nam. Mỗi video chỉ đưa vào hàng đợi một lần cho bốn nền tảng. Dùng một cách gửi duy nhất để tránh đăng trùng. Kiểm tra giới hạn gói dịch vụ, quyền đăng công khai và tên kênh. Ảnh bìa và phụ đề rời là tài nguyên tùy chọn. Phụ đề đã có trên hình.
+
+Cách kỹ thuật tùy chọn
+Chỉ dùng nếu đã có quyền API Upload-Post. Không cần dùng khi đã thêm video qua Codex hoặc trang quản trị. Đây là cấu hình có thể chạy sau khi kết nối. Giải nén toàn bộ vào một thư mục có quyền ghi. Dùng Node.js 24 trở lên. Không cần thư viện ngoài.
+1. Trong lich.json, profile_username là tên hồ sơ Upload-Post dành riêng cho thương hiệu. Trong kenh.json, điền đúng tên người dùng TikTok và Instagram, tên người dùng hoặc ID kênh YouTube, ID Trang Facebook. Giữ dấu ngoặc kép cho mọi ID. Không ghi khóa API vào các tệp.
+2. Từ thư mục đã giải nén, chạy node hang-doi.mjs check để kiểm tra tệp ngoại tuyến. Khai báo UPLOAD_POST_API_KEY bằng trình quản lý bí mật tại máy của bạn khi muốn gọi API. Tuyệt đối không gửi khóa trong chat.
+3. node hang-doi.mjs connect chỉ đọc hồ sơ, các quyền cơ bản và thiết lập lịch. Lệnh này không cấp quyền OAuth. Cần liên kết bốn tài khoản qua Upload-Post trước.
+4. node hang-doi.mjs queue chỉ dùng để gửi thật. Lệnh kiểm tra đích, thiết lập lịch nếu hồ sơ chưa có lịch, rồi đưa một video vào hàng đợi công khai với nội dung riêng cho cả bốn kênh. Nếu lịch hiện có khác, kiểm tra thủ công trước. Nền tảng xử lý lịch sau khi nhận bài, không cần giữ máy mở. Hãy xác minh mã công việc, thời gian và bốn đích trong bảng điều khiển. Trạng thái scheduled nghĩa là đã nhận lịch, chưa xác nhận đã đăng.
+5. Với bài mới, tạo tệp bai-002.json theo mẫu bai-001.json và đặt video mới cạnh nó. Thay tên tệp, nội dung, thời lượng, mốc bìa, nhãn AI và mã SHA-256 của video. Với video phù hợp trẻ em hoặc nội dung tài trợ cần chỉnh thiết lập tương ứng trước khi gửi. Dùng node hang-doi.mjs check bai-002.json rồi node hang-doi.mjs queue bai-002.json. Lệnh chỉ lấy đúng video được chỉ định, không tự tìm hay tự sản xuất video.
+6. Giữ các biên nhận len-lich-*.json tại chỗ. Nếu mất kết nối sau khi gửi, kiểm tra request_id trên Upload-Post. Không gửi lại khi chưa đối chiếu. Cơ chế chặn trùng dựa trên mã băm của tệp và biên nhận trong cùng thư mục. Nó không biết các lượt gửi độc lập từ máy khác hoặc giao diện khác. Đổi lịch hoặc hủy bài trong mục quản lý bài đã lên lịch của Upload-Post.
+
+Tài liệu dịch vụ
+https://docs.upload-post.com/api/queue-system
+https://docs.upload-post.com/api/upload-video
+https://docs.upload-post.com/api/schedule-posts

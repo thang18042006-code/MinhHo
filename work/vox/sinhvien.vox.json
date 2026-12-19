@@ -1,0 +1,12 @@
+{
+  "title": [
+    "Đời sinh viên",
+    "sau 11 giờ đêm"
+  ],
+  "highlight": "11 giờ đêm",
+  "template": "my-scene.html",
+  "accent": "#ffdb09",
+  "line": "#d8341c",
+  "world": {},
+  "hold": 68.01666666666667
+}

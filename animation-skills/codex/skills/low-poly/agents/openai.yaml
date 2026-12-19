@@ -1,0 +1,4 @@
+interface:
+  display_name: "Low Poly"
+  short_description: "Dựng phim 3D đa giác thấp với phong cách hoài cổ"
+  default_prompt: "Dùng $low-poly để tạo một video dọc theo mô tả của tôi."
