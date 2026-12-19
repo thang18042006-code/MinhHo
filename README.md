@@ -4,11 +4,15 @@ Bản sao cấu hình sản xuất, kiểm tra và hẹn đăng video của kên
 
 | Kênh | Nội dung | Khởi động theo giờ Việt Nam | Giờ công khai dự kiến | Cổng đăng |
 |---|---|---|---|---|
-| YouTube @60giayss | Tin người nổi tiếng dạng Vox + low-poly | Phút 20 | Đầu giờ kế tiếp | YouTube Data API v3 |
-| YouTube @60giayss | Tin khác dạng vẽ bảng trắng | Phút 50 | Phút 30 giờ kế tiếp | YouTube Data API v3 |
+| YouTube @60giayss | Tin người nổi tiếng dạng Vox + low-poly | Cloud phút 28, Windows phút 20 | Đầu giờ kế tiếp | YouTube Data API v3 |
+| YouTube @60giayss | Tin khác dạng vẽ bảng trắng | Cloud phút 58, Windows phút 50 | Phút 30 giờ kế tiếp | YouTube Data API v3 |
 | Facebook Phim 60S | Bình phim | 05h, 08h, 12h, 15h, 18h, 20h | 07h30, 11h30, 14h, 17h, 20h, 22h | Upload-Post |
 
 YouTube có 48 khung mỗi ngày, Facebook có 6 khung. Số bài đã phát hành phụ thuộc nguồn tin, quyền truy cập và hạn mức. TikTok do chủ kênh tự đăng. Instagram đã loại khỏi quy trình.
+
+## Kho dự phòng
+
+Lúc 05h00 giờ Việt Nam, bộ dựng lọc tin trong ngày. Khi không có bản tin mới đạt yêu cầu, bộ đăng có thể lấy một video tư liệu đã duyệt cùng phong cách. Mục tiêu là 720 bản mỗi kiểu. [Sổ tay vận hành](work/hourly/KHO.md) mô tả cách kiểm tra nguồn, đóng gói, chống trùng và truy vấn trạng thái. Mã nguồn công khai không chứa các video dự phòng hay quyền truy cập Google. Gói DuPhong.zip chuyển riêng cho chủ kênh. Chỉ bật một nơi đăng YouTube cùng lúc.
 
 ## Chạy YouTube trên Windows với GitHub Actions
 

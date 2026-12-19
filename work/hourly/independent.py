@@ -5,8 +5,10 @@ from urllib.request import Request, build_opener
 from urllib.parse import urlencode
 import argparse, fcntl, json, os, re, shutil, sys, subprocess
 import hourly as h
+import vault
+from studio import budget
 from hourly import api, require, Stop
-from studio import editor, render, preview
+from studio import preview
 
 ROOT=h.BASE.parents[1]
 REPO='thang18042006-code/MinhHo'
@@ -54,7 +56,10 @@ def local_check():
     # Never execute any code taken from an API result.
     source=ROOT.parent/'source'
     require((ROOT/'revision').read_bytes()==(ROOT.parent/'revision').read_bytes(),'Bộ cài khác phiên bản.')
-    for script in (source/'scripts/verify.py',ROOT/'work/hourly/check_sources.py'):
+    scripts=[source/'scripts/verify.py']
+    # The RSS service may be offline. Previously approved archive items need no fresh feed.
+    if not any(x['kind']=='archive' for x in vault.catalog(vault.history())):scripts.append(ROOT/'work/hourly/check_sources.py')
+    for script in scripts:
         result=subprocess.run([sys.executable,'-B',str(script)],cwd=script.parent,timeout=110)
         require(result.returncode==0,'Kiểm tra mã hoặc nguồn trên Windows chưa đạt.')
 
@@ -81,6 +86,7 @@ def activate():
     version=(ROOT/'revision').read_text().strip()
     require(bool(re.fullmatch('[a-f0-9]{40}',version)),'Thiếu mã phiên bản.')
     require((ROOT/'tested').is_file() and (ROOT/'tested').read_text().strip()==version,'Chạy thử dựng video trước khi bật.')
+    with vault.lock():vault.sync(remote_history(h.p.credentials(False),pages=40))
     h.p.activate()
     api.save(PERMIT,{'channel':api.CHANNEL_ID,'revision':version})
 
@@ -91,10 +97,10 @@ def refresh():
         if r.get('id') and r['status'] not in ('published','failed','time_mismatch'):h.verify(ctx,r)
     return ctx
 
-def remote_history(ctx):
+def remote_history(ctx,pages=3):
     page={}
     rows=[]
-    for _ in range(3):
+    for _ in range(pages):
         playlist=api.wire(api.YT+'playlistItems',token=ctx['token'],params={'part':'contentDetails','playlistId':ctx['uploads'],'maxResults':50,**page})
         ids=[x['contentDetails']['videoId'] for x in playlist.get('items',[])]
         if ids:
@@ -106,20 +112,6 @@ def remote_history(ctx):
         if not playlist.get('nextPageToken'):break
         page={'pageToken':playlist['nextPageToken']}
     return rows
-
-def metadata(d,story,pair):
-    post=h.get(d/'post.json')
-    refs=[x['host']+' · '+x['date'][:10]+'\n'+x['url'] for x in pair]
-    hook=story['scenes'][0]['lines'][0]
-    description=hook+'\n\n'+story['event']+'\n\nNguồn\n'+'\n'.join(refs)+"""
-
-Video có dùng AI để biên tập, minh họa bằng đồ vật, nhạc gốc và giọng tổng hợp Piper vi_VN-vais1000-medium đã phối lại. VAIS-1000 (CC BY 4.0)
-https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
-https://creativecommons.org/licenses/by/4.0/
-#Phim60S #Shorts"""
-    post.update(person=story['person'],event=story['event'],hook=hook,youtube_title=story['title']+' #Shorts',
-        youtube_description=description,source=pair[0]['url'],source_date=pair[0]['date'][:10],trend_source=pair[1]['url'],trend_date=pair[1]['date'][:10])
-    api.atomic(d/'post.json',post)
 
 def compact(d):
     # Remove only our own intermediates. Never delete MP4, SRT, source notes or reservations in output/state.
@@ -134,33 +126,14 @@ def compact(d):
 def produce(key,run_id):
     require(type(run_id)==int and run_id>0,'Thiếu CI.')
     require(not os.environ.get('GITHUB_ACTIONS'),'Chỉ dựng hoặc đăng trên máy riêng.')
-    require(shutil.disk_usage(ROOT).free>4*1024**3,'Còn dưới 4 GiB. Giữ nguyên toàn bộ thành phẩm, dừng dựng.')
-    prior=h.p.history()+[h.get(p) for p in h.prior()]
     permitted()
     ctx=refresh()
     api.yt_free(ctx,h.check_window(key),'')
-    prior.extend(remote_history(ctx))
-    pair,story,review=editor.draft(h.now(),prior)
-    h.check_window(key)
-    d=Path(h.init(key)['folder'])
-    try:
-        metadata(d,story,pair)
-        evidence={'articles':[{k:v for k,v in x.items() if k!='body'} for x in pair],'story':story,'review':review,'run':run_id}
-        api.atomic(d/'ref/sources.json',evidence)
-        measurements=render.render(d,story,h.style(key))
-        packed=h.pack(key)
-        editor.validate(story,pair,prior,h.now())
-        post=h.get(d/'post.json')
-        require(all(review.get(k) is True for k in editor.REVIEW['properties']) and packed['sha256']==post['sha256'],'Kiểm tra biên tập chưa đạt.')
-        post.update(qc=measurements,review_type='local_model_and_media_checks',reviewed=True)
-        api.atomic(d/'post.json',post)
-        h.unique(h.build(key)[0])
-        permitted()
-        h.process(key,False)
-        permitted()
-        row=h.process(key,True)
-        return {k:row.get(k) for k in ('slot','style','status','error','url','publish_at')}
-    finally:compact(d)
+    remote=remote_history(ctx)
+    with vault.lock():
+        vault.sync(remote)
+        row=vault.send(key,remote,True,permitted)
+    return {k:row.get(k) for k in ('slot','style','kind','slug','status','error','url','publish_at')}
 
 def main():
     parser=argparse.ArgumentParser()
@@ -183,6 +156,8 @@ def main():
             print('Đã xác nhận @60giayss. Không gửi video.')
         elif action=='status':
             if (api.ACCESS/(PERMIT+'.json')).is_file():refresh()
+            h.p.show(vault.counts(vault.catalog(vault.history())))
+            h.p.show(budget.balance(h.now()))
             for file in h.prior()[-6:]:
                 r=h.get(file)
                 h.p.show({k:r.get(k) for k in ['slot','status','url','error']})

@@ -43,9 +43,12 @@ def identify():
     c=p.credentials()
     require(c['id']=='UCjCCIszO8Ugosy3927DLXWw' and api.HANDLE=='@60giayss','Sai kênh Phim 60S.')
     return c
-def init(key):
+def init(key,scratch=None):
     hour(key)
     dest=BASE.parent/key
+    if scratch is not None:
+        require(scratch.parent==BASE.parent and re.fullmatch('build-[a-f0-9]{20}',scratch.name),'Sai thư mục tạm.')
+        dest=scratch
     require(not dest.exists() and not (STATE/(key+'.json')).exists(),'Đã có thư mục hoặc bản ghi. Đọc lại trước khi tiếp tục.')
     src=BASE.parent/'yt-special-20261219'
     dest.mkdir(mode=0o700)
@@ -180,8 +183,8 @@ def verify(c,row):
     if status=='failed':row['error']=s.get('failureReason') or s.get('rejectionReason') or proc
     persist(row)
     return row
-def process(key,live=False):
-    row,post,video=build(key)
+def process(key,live=False,prepared=None):
+    row,post,video=build(key) if prepared is None else prepared
     unique(row)
     try:
         when=check_window(key)
@@ -203,20 +206,28 @@ def process(key,live=False):
         row.update(status='not_sent' if row['status']=='prepared' else 'uncertain',error=p.message(e))
         persist(row)
     return row
+def assigned(t):
+    # Historical nextkey() is the Windows 40-minute calculation. Cloud uses the check-in clock.
+    if (BASE.parents[1]/'revision').exists():return nextkey(t)
+    from checkin import resolve
+    try:return resolve(t)[1]
+    except Stop:return None
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('action',choices=['key','start','ready','pack','plan','submit','status','recent'])
     parser.add_argument('key',nargs='?')
     args=parser.parse_args()
     key=args.key;action=args.action
-    if action=='key':print(nextkey(now()));return
+    if action=='key':
+        key=assigned(now());require(key,'Ngoài khung chuẩn bị.')
+        print(key);return
     if action not in ['ready','recent']:hour(key)
     STATE.mkdir(mode=0o700,exist_ok=True)
     with (p.STATE/'lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         if action=='ready':
             c=identify();api.yt_free(c,0,'')
-            p.show(dict(confirmed=c['id'],handle=api.HANDLE,next_slot=nextkey(now())))
+            p.show(dict(confirmed=c['id'],handle=api.HANDLE,next_slot=assigned(now())))
         elif action=='start':p.show(init(key))
         elif action=='pack':p.show(pack(key))
         elif action in ['submit','plan']:p.show(process(key,action=='submit'))

@@ -71,7 +71,7 @@ def render(d,story,style):
                 p.check_returncode()
                 break
             total=float((d/'tmp/duration').read_text())
-            speed=round(max(.82,min(1.38,speed*49/total)),3)
+            speed=round(max(.82,min(1.48,speed*49/total)),3)
         else:raise Stop('Bản đọc không khớp thời lượng.')
         run(VOICE,'mix.py')
         if style=='whiteboard':

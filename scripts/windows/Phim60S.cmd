@@ -13,9 +13,11 @@ echo 4. Bật lịch sau khi đã tắt lịch YouTube cũ
 echo 5. Tình trạng và nhật ký
 echo 6. Khóa đăng và tắt lịch trên máy này
 echo 7. Xem các tệp đã dựng
+echo 8. Nhập DuPhong.zip đặt cạnh tệp Phim60S.cmd
 echo 0. Thoát
-choice /c 12345670 /n /m "Chọn 1-7 hoặc 0: "
-if errorlevel 8 exit /b 0
+choice /c 123456780 /n /m "Chọn 1-8 hoặc 0: "
+if errorlevel 9 exit /b 0
+if errorlevel 8 goto importbank
 if errorlevel 7 goto files
 if errorlevel 6 goto stop
 if errorlevel 5 goto status
@@ -48,17 +50,27 @@ if not errorlevel 2 goto menu
 wsl.exe -d Ubuntu-24.04 --exec bash %SCRIPT% activate
 if errorlevel 1 goto menu
 schtasks.exe /Create /SC MINUTE /MO 2 /TN Phim60S-YouTube /TR "wsl.exe -d Ubuntu-24.04 --exec bash %SCRIPT% tick" /IT /F
-if errorlevel 1 wsl.exe -d Ubuntu-24.04 --exec bash %SCRIPT% stop
+if errorlevel 1 goto failed
+schtasks.exe /Create /SC MINUTE /MO 2 /TN Phim60S-Producer /TR "wsl.exe -d Ubuntu-24.04 --exec bash %SCRIPT% producer" /IT /F
+if not errorlevel 1 goto menu
+schtasks.exe /Delete /TN Phim60S-YouTube /F
+:failed
+wsl.exe -d Ubuntu-24.04 --exec bash %SCRIPT% stop
 goto menu
 :status
 schtasks.exe /Query /TN Phim60S-YouTube /FO LIST
+schtasks.exe /Query /TN Phim60S-Producer /FO LIST
 wsl.exe -d Ubuntu-24.04 --exec bash %SCRIPT% status
 goto menu
 :stop
+schtasks.exe /Delete /TN Phim60S-Producer /F
 wsl.exe -d Ubuntu-24.04 --exec bash %SCRIPT% stop
 schtasks.exe /Delete /TN Phim60S-YouTube /F
 goto menu
 :files
 wsl.exe -d Ubuntu-24.04 --exec true
 start "" explorer.exe "\\wsl.localhost\Ubuntu-24.04\opt\phim60s\live\output"
+goto menu
+:importbank
+wsl.exe -d Ubuntu-24.04 --exec bash %SCRIPT% import
 goto menu

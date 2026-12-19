@@ -20,8 +20,9 @@ channels=read('config/channels.json')
 fb=read('config/automations/facebook.json')
 yt=read('config/automations/youtube.json')
 assert not fb['auto_enable_on_restore'] and not yt['auto_enable_on_restore']
-assert 'FREQ=MINUTELY;INTERVAL=30' in yt['schedule'] and 'BYHOUR=5,8,12,15,18,20' in fb['schedule']
+assert 'FREQ=HOURLY;BYMINUTE=28,58' in yt['schedule'] and 'BYHOUR=5,8,12,15,18,20' in fb['schedule']
 assert fb['timezone']==yt['timezone']==channels['timezone']=='Asia/Ho_Chi_Minh'
+assert 'BYHOUR=5;' in read('config/automations/morning.json')['schedule']
 assert 'fb-stage' in fb['prompt'] and 'whiteboard' in yt['prompt']
 assert hashlib.sha256(Path('work/daily/direct/facebook.js').read_bytes()).hexdigest() in fb['prompt']
 assert len(list(Path('animation-skills/codex/skills').glob('*/SKILL.md')))==15
@@ -40,7 +41,7 @@ for i in range(48):
     assert h.style(key)==channels['youtube']['slot_minutes'][key[-2:]]
     keys.add(key)
 assert len(keys)==48
-run(sys.executable,'-m','unittest','-q','test_hourly','test_independent',cwd='work/hourly')
+run(sys.executable,'-m','unittest','-q','test_hourly','test_independent','test_vault',cwd='work/hourly')
 run(sys.executable,'-m','unittest','-q','test_direct',cwd='work/daily/direct')
 for path in ['scripts/windows/run.sh','scripts/windows/install.sh','scripts/install.sh','work/daily/start.sh','work/daily/env.sh']:run('bash','-n',path)
 run('node','--check','work/daily/direct/facebook.js')

@@ -53,7 +53,17 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
         return None
 OPENER=build_opener(NoRedirect())
-def wire(url, *, token=None, method='GET', params=None, form=None, obj=None, raw=None,
+def wire(url, **kw):
+    # Never repeat POST, PUT, refresh-token exchange or a media transfer.
+    if kw.get('method','GET')!='GET' or not url.startswith(YT):
+        return _wire(url,**kw)
+    for attempt in range(3):
+        try:return _wire(url,**kw)
+        except Stop as exc:
+            if attempt==2 or not re.match(r'^(?:youtube\.googleapis\.com HTTP (?:500|502|503|504)\b|Không đọc được phản hồi từ youtube\.googleapis\.com$)',str(exc)):raise
+            time.sleep(2**attempt)
+
+def _wire(url, *, token=None, method='GET', params=None, form=None, obj=None, raw=None,
          extra=None, location=False, oauth=False):
     origin=urlsplit(url)
     require(origin.scheme=='https' and origin.netloc in HOSTS,'Địa chỉ API không hợp lệ.')
@@ -95,7 +105,11 @@ def wire(url, *, token=None, method='GET', params=None, form=None, obj=None, raw
         raise Stop('Không đọc được phản hồi từ '+origin.hostname) from None
 
 def google_tokens(form):
-    result=wire(TOKEN,method='POST',form=form)
+    try:result=wire(TOKEN,method='POST',form=form)
+    except Stop as exc:
+        if form.get('grant_type')=='refresh_token' and str(exc).endswith(' invalid_grant'):
+            raise Stop('Google từ chối làm mới quyền (invalid_grant). Cần chủ kênh kết nối lại YouTube. Giữ nguyên kho và lịch đã gửi.') from None
+        raise
     require(result.get('access_token'),'Thiếu mã truy cập Google.')
     if 'scope' in result:
         require(set(SCOPE.split())<=set(result['scope'].split()),'Chọn đủ hai quyền đọc và tải lên YouTube.')

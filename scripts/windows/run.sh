@@ -5,6 +5,11 @@ base=/opt/phim60s
 export PATH=/usr/local/bin:/usr/bin:/bin
 export OLLAMA_HOST=127.0.0.1:11560 OLLAMA_MODELS="$base/ai/models" OLLAMA_NO_CLOUD=1
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+if [[ ${1:-} = import ]]; then
+    here=$PWD
+    cd "$base/live"
+    exec python3 -B work/hourly/vault.py import "$here/DuPhong.zip"
+fi
 cd "$base/live"
 source work/daily/env.sh
 worker(){ python3 -B work/hourly/independent.py "$1"; }
@@ -19,8 +24,20 @@ case "${1:-}" in
     exec >>"$base/events.log" 2>&1
     [[ -f work/.phim60s-access/windows-youtube.json && -f work/.phim60s-access/enabled.json ]] || exit 0
     minute=$(TZ=Asia/Ho_Chi_Minh date +%M)
-    [[ $minute =~ ^[25][0-9]$ ]] || exit 0
-    date -Is;;
+    if [[ $minute =~ ^[25][0-9]$ ]]; then
+        date -Is
+        timeout -k 20s 8m python3 -B work/hourly/independent.py tick || echo "Kiểm tra nhật ký khung gần nhất."
+    fi
+    exit 0;;
+  producer)
+    exec >>"$base/events.log" 2>&1
+    minute=$(TZ=Asia/Ho_Chi_Minh date +%M)
+    # Rendering never owns the posting lock. Check for a new work window every ten minutes.
+    [[ $minute =~ ^[0-5][01]$ ]] || exit 0
+    [[ -f work/.phim60s-access/windows-youtube.json ]] || exit 0
+    date -Is
+    python3 -B work/hourly/production.py morning || true
+    ;;
   preview|model) ;;
   *) exit 2;;
 esac
@@ -53,5 +70,5 @@ if [[ $1 = preview ]]; then
     ln -sfn "$trydir/preview/output" "$base/xem-thu"
 else
     cd "$base/live"
-    timeout -k 20s 27m python3 -B work/hourly/independent.py tick
+    timeout -k 20s 35m python3 -B work/hourly/production.py warm
 fi

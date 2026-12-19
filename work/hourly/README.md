@@ -1,13 +1,16 @@
 # Tin người nổi tiếng cho Phim 60S
 
-Chỉ YouTube Shorts qua Data API v3. Chạy từ /workspace, giờ Asia/Ho_Chi_Minh. Mỗi 30 phút chạy một lượt. Phút 20 chuẩn bị Vox + low-poly lúc đầu giờ sau (HH00). Phút 50 chuẩn bị vẽ tay bảng trắng lúc nửa giờ sau (HH30). Mỗi lượt có 40 phút từ lúc khởi động đến lúc công khai. Ví dụ 23h50 ngày 19/12 là yt-20261220-0030. Ví dụ 23h20 ngày 19/12 làm bài 00h00 ngày 20/12, mã yt-20261220-0000. Kiểm tra thời điểm được giao, không lấy khung khác nếu tác vụ chậm. Lịch phim Facebook chạy riêng bằng daily, không gửi sang kênh này.
+Chỉ YouTube Shorts qua Data API v3. Chạy từ /workspace, giờ Asia/Ho_Chi_Minh. Mỗi 30 phút chạy một lượt. Phút 28 chuẩn bị Vox + low-poly lúc đầu giờ sau (HH00). Phút 58 chuẩn bị vẽ tay bảng trắng lúc nửa giờ sau (HH30). Mỗi lượt có 32 phút từ lúc khởi động đến lúc công khai. Ví dụ 23h58 ngày 19/12 là yt-20261220-0030. Ví dụ 23h28 ngày 19/12 làm bài 00h00 ngày 20/12, mã yt-20261220-0000. Kiểm tra thời điểm được giao, không lấy khung khác nếu tác vụ chậm. Lịch phim Facebook chạy riêng bằng daily, không gửi sang kênh này.
 
 ## Kiểm tra và tìm tin
+
+Chỉ gọi checkin.py một lần, ngay khi bắt đầu. Nếu đã gọi theo chỉ dẫn tác vụ rồi thì dùng chính mã slot đã nhận. Khi lỗi hoặc trùng, dừng, không đổi khung. Dùng slot của checkin ngay cả khi trường next_slot của lệnh ready đã chuyển giờ trong lúc làm việc. Bản ghi bắt đầu ở checkins, kết quả sau khi gửi ở state. Nếu không thể gửi, ghi lý do vào checkins/<mã slot>.txt.
 
     source /workspace/work/daily/env.sh
     base=/workspace/work/hourly
     pub="$base/hourly.py"
-    key=$(python3 "$pub" key)
+    set -o pipefail
+    key=$(python3 -B "$base/checkin.py" | python3 -c 'import sys,json; print(json.load(sys.stdin)["slot"])') || exit 1
     echo "$key"
     python3 "$pub" recent
     python3 "$pub" ready
@@ -55,4 +58,4 @@ Lệnh pack kiểm tra, chép MP4, SRT và TXT ra OUT, ghi sha256 vào post.json
     python3 "$pub" submit "$key"
     python3 "$pub" status "$key"
 
-Chỉ submit sau plan thành công và duy nhất một lần. Chỉ gửi trong lượt chuẩn bị khi còn hơn 11 phút. API dùng private + publishAt theo UTC, có khai báo nội dung tổng hợp, tắt thông báo người đăng ký. Đọc id, channel, api_time, processing, privacy và status. Phải có scheduled và đúng giờ mới báo đã hẹn. Phải processed và public mới báo công khai. Nếu còn chờ, kiểm tra bằng status, lượt kế tiếp recent xác nhận lại. Nếu lỗi, kể cả quota, invalid_grant, uploadLimitExceeded, trạng thái chưa rõ, giữ tệp và báo lý do, không tự bù, không thử gửi lần hai, không tự đổi công cụ, quyền hay gói. Đường dẫn tải cho người dùng chỉ ở /output/ với tên mã và phần mở rộng. Giữ nguồn và sản phẩm, dọn các JPEG tại frames và tệp tạm do phiên này tạo sau xác minh để tiết kiệm dung lượng.
+Chỉ submit sau plan thành công và duy nhất một lần. Chỉ gửi trong lượt chuẩn bị khi còn hơn 11 phút. API dùng private + publishAt theo UTC, có khai báo nội dung tổng hợp, tắt thông báo người đăng ký. Đọc id, channel, api_time, processing, privacy và status. Phải có scheduled và đúng giờ mới báo đã hẹn. Phải processed và public mới báo công khai. Nếu còn chờ, kiểm tra bằng status, lượt kế tiếp recent xác nhận lại. Nếu lỗi, kể cả quota, invalid_grant, uploadLimitExceeded, trạng thái chưa rõ, giữ tệp và báo lý do, không tự bù, không thử gửi lần hai, không tự đổi công cụ, quyền hay gói. Đường dẫn tải cho người dùng chỉ ở /codex/browser/projectless/0009-https-github-com-artemnovitckii-claude-animation/output/ với tên mã và phần mở rộng. Giữ nguồn và sản phẩm, dọn các JPEG tại frames và tệp tạm do phiên này tạo sau xác minh để tiết kiệm dung lượng.
