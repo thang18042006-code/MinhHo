@@ -74,7 +74,7 @@ class Paragraphs(HTMLParser):
         if tag=='meta' and a.get('property')=='article:published_time':self.published=a.get('content','')
         if tag in ('section','div','article'):
             cls=(a.get('class') or '').split()
-            if self.level or a.get('itemprop')=='articleBody' or a.get('data-role')=='content' or a.get('id')=='content' or set(cls)&{'the-article-body','article-content','article__body','fck_detail','detail-content','article-body','article__content','e-magazine__body'}:
+            if self.level or a.get('itemprop')=='articleBody' or a.get('data-role')=='content' or a.get('id')=='content' or a.get('data-slot')=='content' or set(cls)&{'the-article-body','article-content','article__body','fck_detail','detail-content','article-body','article__content','e-magazine__body'}:
                 self.level+=1
         if self.level and tag=='p' and 'data-placeholder' not in a:self.para=[]
         if tag in ('style','script'):self.para=None

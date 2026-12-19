@@ -14,6 +14,7 @@ def build(target):
            'revision':(revision+'\n').encode(),
            'HUONG-DAN.txt':(root/'docs/WINDOWS.md').read_bytes(),
            'Phim60S.cmd':(root/'scripts/windows/Phim60S.cmd').read_text().replace('\n','\r\n').encode(),
+           'upgrade.py':(root/'scripts/windows/upgrade.py').read_bytes(),
            'install.sh':(root/'scripts/windows/install.sh').read_bytes()}
     files['checksums.txt']=''.join(hashlib.sha256(v).hexdigest()+'  '+k+'\n' for k,v in files.items()).encode()
     with zipfile.ZipFile(target,'x') as z:

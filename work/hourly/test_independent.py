@@ -101,3 +101,26 @@ class Studio(unittest.TestCase):
         with self.assertRaises(Stop):e.validate(story,pair,[{'source':urls[0]}],self.t)
         with patch.object(e,'sources',return_value=[reports]),patch.object(e,'ask',side_effect=lambda r,d,s:ask(r,d,s) if s==e.STORY else {'same_event':True}):
             with self.assertRaises(Stop):e.draft(self.t,[])
+    def test_windows_when_cron_is_late(self):
+        with tempfile.TemporaryDirectory() as t,patch.object(w,'ROOT',Path(t)),patch.object(w.h,'now',return_value=self.t),patch.object(w,'workflow_runs') as runs,patch.object(w,'local_check') as check:
+            (Path(t)/'revision').write_text(self.sha)
+            build=dict(self.ci,id=998,event='push',display_title='RSS push')
+            runs.return_value=[build]
+            self.assertEqual(w.latest(self.key),998)
+            check.assert_called_once()
+            check.reset_mock()
+            runs.return_value=[dict(self.ci,id=999),build]
+            self.assertEqual(w.latest(self.key),999)
+            check.assert_not_called()
+            for bad in [dict(head_sha='3'*40),dict(conclusion='failure'),dict(repository={'full_name':'other/fork'}),dict(event='pull_request')]:
+                runs.return_value=[dict(build,**bad)]
+                self.assertIsNone(w.latest(self.key))
+            check.assert_not_called()
+            runs.return_value=[build]
+            check.side_effect=Stop('Thiếu nguồn')
+            with self.assertRaises(Stop):w.latest(self.key)
+    def test_dantri_slot_parser(self):
+        html='<section data-slot="content"><p>Bài báo về thể thao này có phần nội dung nằm trong thẻ mới.</p></section>'
+        parsed=e.Paragraphs()
+        parsed.feed(html)
+        self.assertEqual(len(parsed.body),1)

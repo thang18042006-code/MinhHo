@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.request import Request, build_opener
 from urllib.parse import urlencode
-import argparse, fcntl, json, os, re, shutil, sys
+import argparse, fcntl, json, os, re, shutil, sys, subprocess
 import hourly as h
 from hourly import api, require, Stop
 from studio import editor, render, preview
@@ -33,15 +33,45 @@ def eligible(run,key,version,now):
         and run.get('run_attempt')==1 and created.tzinfo is not None
         and check<=created<=now and slot(now)==key)
 
-def latest(key):
-    version=(ROOT/'revision').read_text().strip()
-    url='https://api.github.com/repos/'+REPO+'/actions/workflows/'+WORKFLOW+'/runs?'+urlencode({'event':'schedule','branch':'main','per_page':4})
+def workflow_runs(version):
+    require(bool(re.fullmatch('[0-9a-f]{40}',version)),'Mã phiên bản không hợp lệ.')
+    url='https://api.github.com/repos/'+REPO+'/actions/workflows/'+WORKFLOW+'/runs?'+urlencode({'head_sha':version,'branch':'main','per_page':8})
     req=Request(url,headers={'Accept':'application/vnd.github+json','User-Agent':'Phim60S-read-only','Cache-Control':'no-cache'})
     try:
         with build_opener(api.NoRedirect()).open(req,timeout=15) as res:prop=json.loads(res.read(600000))
     except Exception:raise Stop('Chưa đọc được kết quả GitHub Actions. Không đăng.') from None
+    return prop['workflow_runs']
+
+def green_build(run,version):
+    return (run.get('head_sha')==version and run.get('head_branch')=='main'
+        and run.get('repository',{}).get('full_name')==REPO
+        and run.get('path')=='.github/workflows/'+WORKFLOW
+        and run.get('status')=='completed' and run.get('conclusion')=='success'
+        and run.get('event') in ('push','schedule','workflow_dispatch')
+        and run.get('run_attempt')==1 and type(run.get('id'))==int and run['id']>0)
+
+def local_check():
+    # Never execute any code taken from an API result.
+    source=ROOT.parent/'source'
+    require((ROOT/'revision').read_bytes()==(ROOT.parent/'revision').read_bytes(),'Bộ cài khác phiên bản.')
+    for script in (source/'scripts/verify.py',ROOT/'work/hourly/check_sources.py'):
+        result=subprocess.run([sys.executable,'-B',str(script)],cwd=script.parent,timeout=110)
+        require(result.returncode==0,'Kiểm tra mã hoặc nguồn trên Windows chưa đạt.')
+
+def latest(key):
+    version=(ROOT/'revision').read_text().strip()
+    runs=workflow_runs(version)
     now=h.now()
-    return next((r['id'] for r in prop['workflow_runs'] if eligible(r,key,version,now)),None)
+    if slot(now)!=key:return None
+    for r in runs:
+        if eligible(r,key,version,now):return r['id']
+    # A late cron event must not be the clock for the Windows task.
+    # Require a verified build of this exact commit and rerun checks locally.
+    verified=next((r['id'] for r in runs if green_build(r,version)),None)
+    if not verified:return None
+    print(key,'Thiếu kết quả đúng giờ. Kiểm tra lại tại máy cho phiên bản',version[:12],flush=True)
+    local_check()
+    return verified if slot(h.now())==key else None
 
 def permitted():
     h.p.enabled()

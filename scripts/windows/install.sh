@@ -10,7 +10,7 @@ test "$(id -u)" != 0 || { echo 'Hãy mở Ubuntu để tạo tài khoản Linux 
 sha256sum -c checksums.txt
 grep -Eq '^[a-f0-9]{40}$' revision
 if [[ -e $dir/revision ]] && ! cmp -s revision "$dir/revision"; then
-    echo 'Đã có phiên bản khác. Dừng để giữ lịch sử, video và khóa.'; exit 1
+    exec python3 -B ./upgrade.py
 fi
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends ca-certificates curl python3 python3-venv ffmpeg nodejs npm unzip zstd imagemagick libsndfile1 libcairo2 libgl1 libglib2.0-0t64 libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libx11-xcb1 libgtk-3-0t64 fonts-liberation
