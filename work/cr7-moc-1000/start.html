@@ -1,0 +1,48 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><style>
+@font-face{font-family:Be;font-weight:900;src:url(fonts/BeBlack.ttf)}
+@font-face{font-family:Be;font-weight:800;src:url(fonts/BeExtraBold.ttf)}
+@font-face{font-family:Be;font-weight:600;src:url(fonts/BeSemiBold.ttf)}
+@font-face{font-family:Arch;src:url(fonts/archivo.woff2)}
+@font-face{font-family:Lora;font-weight:400 700;src:url(fonts/Lora.ttf)}
+@font-face{font-family:LoraI;font-weight:400 700;src:url(fonts/LoraI.ttf)}
+body{margin:0;background:#061217}canvas{display:block}#c{display:none}
+</style>
+<canvas id="film" width="1080" height="1920"></canvas><canvas id="c"></canvas>
+<script type=module>
+import * as THREE from './vendor/three.js';
+const SPEC={},RW=360,RH=640;
+const W = 1080, H = 1920, RAD = Math.PI / 180, V3 = THREE.Vector3;
+const PAPER = '#f6f0e3', INK = '#1c1a19', YELLOW = SPEC.accent || '#ffd800', RED = SPEC.line || '#e0261c';
+
+// ---------------------------------------------------------------- time and small maths
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+/** stop motion: paper moves 12 times a second, the camera moves on every frame */
+const SM = 12, stepOf = (t) => Math.floor(t * SM + 1e-4), onTwos = (t) => stepOf(t) / SM;
+/** jitter(id, t, amount): the tiny shift a hand leaves behind, new on every step. Values in -amount..amount */
+const jitter = (id, t, amt) => (hash(id * 17.3 + stepOf(t) * 3.71) * 2 - 1) * amt;
+/** poses(list, t, t0): reads one value per stop-motion step from a hand-written list (0 before t0, the last value after) */
+const poses = (list, t, t0) => { const i = stepOf(t) - stepOf(t0); return i < 0 ? 0 : list[Math.min(i, list.length - 1)]; };
+const POP = [.36, .80, 1.09, .95, 1.03, .985, 1.01, 1];           // a hinge that snaps open, overshoots and settles
+const SNX = (RW / 2).toFixed(1), SNY = (RH / 2).toFixed(1);
+function ps1(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      if (gl_Position.w > 0.0) { vec2 sn = vec2(${SNX}, ${SNY});
+        gl_Position.xy = floor(gl_Position.xy / gl_Position.w * sn + 0.5) / sn * gl_Position.w; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      { const float BY[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
+        ivec2 q = ivec2(mod(gl_FragCoord.xy, 4.0));
+        float th = (BY[q.x + q.y * 4] + 0.5) / 16.0 - 0.5;
+        gl_FragColor.rgb = clamp(floor(gl_FragColor.rgb * 31.0 + th + 0.5) / 31.0, 0.0, 1.0); }`);
+  };
+  m.customProgramCacheKey = () => 'ps1';
+  return m;
+}
+const lam = (o) => ps1(new THREE.MeshLambertMaterial(Object.assign({ flatShading: true }, o)));
+const basic = (o) => ps1(new THREE.MeshBasicMaterial(o));
+const tim=await(await fetch('./timings.json')).json();
+await Promise.all(['900 70px Be','800 60px Be','600 50px Be','700 80px Lora','700 80px LoraI','120px Arch'].map(f=>document.fonts.load(f,'áệọ123')));

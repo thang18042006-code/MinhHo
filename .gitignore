@@ -47,3 +47,17 @@ animation-skills/kit/models/
 .DS_Store
 
 /output/
+
+# Môi trường vận hành và tài liệu bàn giao riêng
+/work/reserve/
+/work/hourly/checkins/
+/work/cr7-moc-1000/clips/
+/work/cr7-moc-1000/film/
+/work/cr7-moc-1000/review/
+/work/cr7-moc-1000/*.wav
+/work/cr7-moc-1000/*.srt
+/work/cr7-moc-1000/times.json
+**/api.local.json
+**/enabled.json
+**/client-secret*.json
+**/oauth*.json

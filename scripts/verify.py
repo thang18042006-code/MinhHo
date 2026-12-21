@@ -12,7 +12,7 @@ if (r/'MANIFEST.sha256').exists():
     for line in (r/'MANIFEST.sha256').read_text().splitlines():
         expected,rel=line.split('  ',1)
         assert hashlib.sha256((r/rel).read_bytes()).hexdigest()==expected,rel
-for folder in ('work/daily','work/hourly','.agents/skills/whiteboard-video/scripts','animation-skills/codex/skills'):
+for folder in ('work/daily','work/hourly','work/cr7-moc-1000','.agents/skills/whiteboard-video/scripts','animation-skills/codex/skills'):
     for path in Path(folder).rglob('*.py'):
         if '.venv' not in path.parts and 'node_modules' not in path.parts:
             ast.parse(path.read_text(),filename=str(path))
@@ -45,4 +45,8 @@ run(sys.executable,'-m','unittest','-q','test_hourly','test_independent','test_v
 run(sys.executable,'-m','unittest','-q','test_direct',cwd='work/daily/direct')
 for path in ['scripts/windows/run.sh','scripts/windows/install.sh','scripts/install.sh','work/daily/start.sh','work/daily/env.sh']:run('bash','-n',path)
 run('node','--check','work/daily/direct/facebook.js')
+run(sys.executable, '-B', 'scripts/check_api.py')
+for path in Path('work/cr7-moc-1000').glob('*.sh'):
+    run('bash', '-n', str(path))
+run('node', '--check', 'work/cr7-moc-1000/render.cjs')
 print('OK • 15 kỹ năng + whiteboard • 48 khung YouTube • 6 khung Facebook • chỉ kiểm tra nội bộ')

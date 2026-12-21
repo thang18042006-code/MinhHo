@@ -1,0 +1,33 @@
+{
+  "youtube": {
+    "api": "YouTube Data API v3",
+    "auth": "OAuth 2.0",
+    "web_origin": "http://localhost:8766",
+    "desktop_redirect_uri": "http://127.0.0.1:8765/",
+    "scopes": [
+      "https://www.googleapis.com/auth/youtube.upload",
+      "https://www.googleapis.com/auth/youtube.readonly"
+    ],
+    "token_url": "https://oauth2.googleapis.com/token",
+    "data_url": "https://youtube.googleapis.com/youtube/v3/",
+    "read": ["channels", "playlistItems", "videos"],
+    "upload_url": "https://www.googleapis.com/upload/youtube/v3/videos",
+    "local_store": "work/.phim60s-access/youtube.json",
+    "local_fields": ["id", "client_type", "client_id", "client_secret", "refresh_token"]
+  },
+  "facebook": {
+    "provider": "upload-post",
+    "auth": "Codex connector",
+    "platforms": ["facebook"],
+    "media_type": "REELS",
+    "read": ["list_users", "get_facebook_pages", "get_account_info", "list_scheduled", "get_history", "preview_queue", "get_status", "get_job_status"],
+    "write": ["upload_video"],
+    "minimum_free_posts": 1,
+    "auto_upgrade_enabled": false
+  },
+  "windows": {
+    "workflow_runs": "https://api.github.com/repos/thang18042006-code/MinhHo/actions/workflows/studio-check.yml/runs",
+    "local_model": "qwen3:8b",
+    "local_chat": "http://127.0.0.1:11560/api/chat"
+  }
+}

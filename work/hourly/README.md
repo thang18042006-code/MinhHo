@@ -2,7 +2,17 @@
 
 Chỉ YouTube Shorts qua Data API v3. Chạy từ /workspace, giờ Asia/Ho_Chi_Minh. Mỗi 30 phút chạy một lượt. Phút 28 chuẩn bị Vox + low-poly lúc đầu giờ sau (HH00). Phút 58 chuẩn bị vẽ tay bảng trắng lúc nửa giờ sau (HH30). Mỗi lượt có 32 phút từ lúc khởi động đến lúc công khai. Ví dụ 23h58 ngày 19/12 là yt-20261220-0030. Ví dụ 23h28 ngày 19/12 làm bài 00h00 ngày 20/12, mã yt-20261220-0000. Kiểm tra thời điểm được giao, không lấy khung khác nếu tác vụ chậm. Lịch phim Facebook chạy riêng bằng daily, không gửi sang kênh này.
 
-## Kiểm tra và tìm tin
+## Luồng Cloud hiện tại
+
+Theo [quy trình kho](KHO.md) và [cấu hình lịch](../../config/automations/youtube.json) để nhận khung đúng một lần. Sau khi kiểm tra các lượt trước và kho, tìm tin trong thư mục nghiên cứu riêng. Không chạy `start` cho khung dùng kho. Dùng `production.py reviewed` cho bản đủ điều kiện, rồi đối chiếu mã bài từ `vault.py plan`. Khi được phép gửi, bắt buộc truyền cả khóa giờ đăng và mã bài đã duyệt. Không dùng hai quy trình cho cùng một lượt.
+
+---
+
+## Tham khảo quy trình cũ
+
+Các bước từ đây mô tả luồng dựng trực tiếp trước khi có kho. Không chạy cho lịch tự động hiện tại.
+
+### Kiểm tra và tìm tin
 
 Chỉ gọi checkin.py một lần, ngay khi bắt đầu. Nếu đã gọi theo chỉ dẫn tác vụ rồi thì dùng chính mã slot đã nhận. Khi lỗi hoặc trùng, dừng, không đổi khung. Dùng slot của checkin ngay cả khi trường next_slot của lệnh ready đã chuyển giờ trong lúc làm việc. Bản ghi bắt đầu ở checkins, kết quả sau khi gửi ở state. Nếu không thể gửi, ghi lý do vào checkins/<mã slot>.txt.
 
